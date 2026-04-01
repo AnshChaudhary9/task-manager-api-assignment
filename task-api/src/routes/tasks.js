@@ -72,7 +72,7 @@ router.patch('/:id/assign', (req, res) => {
     return res.status(400).json({ error: err });
   }
 
-  const task = taskService.assignTask(req.params.id, req.body.assigneeId);
+  const task = taskService.assignTask(req.params.id, req.body.assignee);
   if (!task) {
     return res.status(404).json({ error: 'Task not found' });
   }

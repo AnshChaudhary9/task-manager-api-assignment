@@ -65,7 +65,7 @@ ASSIGNMENT.md               # Full brief — read this first
 | `DELETE` | `/tasks/:id`              | Delete a task (returns 204)              |
 | `PATCH`  | `/tasks/:id/complete`     | Mark a task as complete                  |
 | `GET`    | `/tasks/stats`            | Counts by status + overdue count         |
-| `PATCH`  | `/tasks/:id/assign`       | **Assign a task to a user** _(to implement)_ |
+| `PATCH`  | `/tasks/:id/assign`       | Assign a task to someone by name (`{ "assignee": "string" }`) |
 
 ### Task shape
 
@@ -77,7 +77,7 @@ ASSIGNMENT.md               # Full brief — read this first
   "status": "todo | in_progress | done",
   "priority": "low | medium | high",
   "dueDate": "ISO 8601 or null",
-  "assigneeId": "uuid or null",
+  "assignee": "string (name) or null",
   "completedAt": "ISO 8601 or null",
   "createdAt": "ISO 8601"
 }
@@ -102,12 +102,12 @@ curl "http://localhost:3000/tasks?status=todo&page=1&limit=10"
 curl -X PATCH http://localhost:3000/tasks/<id>/complete
 ```
 
-**Assign task**
+**Assign task** (body matches `ASSIGNMENT.md`: display name string)
 
 ```bash
 curl -X PATCH http://localhost:3000/tasks/<id>/assign \
   -H "Content-Type: application/json" \
-  -d "{\"assigneeId\": \"550e8400-e29b-41d4-a716-446655440000\"}"
+  -d "{\"assignee\": \"Jamie Chen\"}"
 ```
 
 ---
@@ -119,6 +119,7 @@ curl -X PATCH http://localhost:3000/tasks/<id>/assign \
 - More edge cases for pagination (very large `limit`, non-numeric query strings coerced by the client).
 - Concurrent updates to the same task (in-memory store is not transactional; a real DB would need locking or versioning).
 - Authorization: ensuring only allowed users can assign tasks or change assignees.
+- Unicode / very long `assignee` names (length limits, normalization).
 
 ### What surprised me
 
@@ -127,7 +128,7 @@ curl -X PATCH http://localhost:3000/tasks/<id>/assign \
 
 ### Questions before production
 
-- Should tasks support multiple assignees, or is a single `assigneeId` enough?
+- Should tasks support multiple assignees, or is a single `assignee` name enough until users exist as entities?
 - Should `dueDate` be mandatory for certain statuses or priorities?
 - Should assignment be audited (who assigned, when) for compliance?
 
@@ -140,4 +141,4 @@ See [ASSIGNMENT.md](./ASSIGNMENT.md) for full submission requirements. At minimu
 - **Test files** — covering the endpoints and edge cases you identified
 - **Bug report** — what you found, where in the code, and why it's a bug (not just symptoms)
 - **At least one fix** — with a note on your approach
-- **`PATCH /tasks/:id/assign` implementation** — plus a short explanation of any design decisions (validation, edge cases, etc.)
+- **`PATCH /tasks/:id/assign` implementation** — `{ "assignee": "string" }`; see `BUG_REPORT.md` for validation and “already assigned” behavior

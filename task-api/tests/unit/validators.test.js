@@ -67,21 +67,19 @@ describe('validators', () => {
   });
 
   describe('validateAssignTask', () => {
-    const validUuid = '550e8400-e29b-41d4-a716-446655440000';
-
-    it('accepts valid UUID or null', () => {
-      expect(validateAssignTask({ assigneeId: validUuid })).toBeNull();
-      expect(validateAssignTask({ assigneeId: null })).toBeNull();
+    it('accepts non-empty assignee string', () => {
+      expect(validateAssignTask({ assignee: 'Alex' })).toBeNull();
     });
 
-    it('requires assigneeId key', () => {
-      expect(validateAssignTask({})).toContain('assigneeId is required');
+    it('requires assignee key', () => {
+      expect(validateAssignTask({})).toContain('assignee is required');
     });
 
-    it('rejects invalid body or UUID', () => {
+    it('rejects empty or non-string assignee', () => {
       expect(validateAssignTask(null)).toContain('JSON object');
-      expect(validateAssignTask({ assigneeId: 'not-uuid' })).toContain('valid UUID');
-      expect(validateAssignTask({ assigneeId: '' })).toBeTruthy();
+      expect(validateAssignTask({ assignee: '' })).toContain('non-empty');
+      expect(validateAssignTask({ assignee: '   ' })).toContain('non-empty');
+      expect(validateAssignTask({ assignee: 1 })).toContain('string');
     });
   });
 });

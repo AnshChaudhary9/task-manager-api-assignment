@@ -75,7 +75,7 @@ const create = ({
   status = 'todo',
   priority = 'medium',
   dueDate = null,
-  assigneeId = null,
+  assignee = null,
 }) => {
   const task = {
     id: uuidv4(),
@@ -84,7 +84,7 @@ const create = ({
     status,
     priority,
     dueDate,
-    assigneeId,
+    assignee,
     completedAt: null,
     createdAt: new Date().toISOString(),
   };
@@ -125,15 +125,17 @@ const completeTask = (id) => {
 };
 
 /**
- * Set or clear assignee. Pass `null` to unassign.
+ * Assign task to a person by display name (per assignment: PATCH body { assignee: string }).
+ * Reassigning overwrites the previous name; same name is idempotent.
  * @param {string} id task id
- * @param {string|null} assigneeId UUID of assignee, or null
+ * @param {string} assignee non-empty trimmed name
  */
-const assignTask = (id, assigneeId) => {
+const assignTask = (id, assignee) => {
   const index = tasks.findIndex((t) => t.id === id);
   if (index === -1) return null;
 
-  const updated = { ...tasks[index], assigneeId };
+  const name = assignee.trim();
+  const updated = { ...tasks[index], assignee: name };
   tasks[index] = updated;
   return updated;
 };

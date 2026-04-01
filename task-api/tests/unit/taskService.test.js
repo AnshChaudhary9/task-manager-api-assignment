@@ -177,21 +177,19 @@ describe('taskService', () => {
   });
 
   describe('assignTask', () => {
-    const userId = '550e8400-e29b-41d4-a716-446655440000';
-
     it('returns null when task missing', () => {
-      expect(taskService.assignTask('not-a-uuid', userId)).toBeNull();
+      expect(taskService.assignTask('not-a-uuid', 'Alex')).toBeNull();
     });
 
-    it('sets assigneeId and allows unassign with null', () => {
+    it('stores trimmed assignee name and allows reassignment (overwrite)', () => {
       const t = taskService.create({ title: 'a' });
-      expect(t.assigneeId).toBeNull();
+      expect(t.assignee).toBeNull();
 
-      const assigned = taskService.assignTask(t.id, userId);
-      expect(assigned.assigneeId).toBe(userId);
+      const first = taskService.assignTask(t.id, '  Sam  ');
+      expect(first.assignee).toBe('Sam');
 
-      const cleared = taskService.assignTask(t.id, null);
-      expect(cleared.assigneeId).toBeNull();
+      const second = taskService.assignTask(t.id, 'Jordan');
+      expect(second.assignee).toBe('Jordan');
     });
   });
 });

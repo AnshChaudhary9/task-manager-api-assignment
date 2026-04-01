@@ -153,45 +153,40 @@ describe('Tasks API (integration)', () => {
   });
 
   describe('PATCH /tasks/:id/assign', () => {
-    const assigneeId = '550e8400-e29b-41d4-a716-446655440000';
-
-    it('assigns task and returns data envelope', async () => {
+    it('assigns task with assignee name per assignment spec', async () => {
       const t = taskService.create({ title: 'assign me' });
       const res = await request(app)
         .patch(`/tasks/${t.id}/assign`)
-        .send({ assigneeId })
+        .send({ assignee: 'Jamie Chen' })
         .expect(200);
-      expect(res.body.data.assigneeId).toBe(assigneeId);
+      expect(res.body.data.assignee).toBe('Jamie Chen');
     });
 
-    it('unassigns with null', async () => {
+    it('reassigns when task already has an assignee (overwrite)', async () => {
       const t = taskService.create({ title: 'x' });
-      await request(app).patch(`/tasks/${t.id}/assign`).send({ assigneeId }).expect(200);
+      await request(app).patch(`/tasks/${t.id}/assign`).send({ assignee: 'Alex' }).expect(200);
       const res = await request(app)
         .patch(`/tasks/${t.id}/assign`)
-        .send({ assigneeId: null })
+        .send({ assignee: 'Sam' })
         .expect(200);
-      expect(res.body.data.assigneeId).toBeNull();
+      expect(res.body.data.assignee).toBe('Sam');
     });
 
-    it('400 when assigneeId missing', async () => {
+    it('400 when assignee missing', async () => {
       const t = taskService.create({ title: 'y' });
       const res = await request(app).patch(`/tasks/${t.id}/assign`).send({}).expect(400);
-      expect(res.body.error).toContain('assigneeId');
+      expect(res.body.error).toContain('assignee');
     });
 
-    it('400 when assigneeId is not a valid UUID', async () => {
+    it('400 when assignee is empty string', async () => {
       const t = taskService.create({ title: 'z' });
-      await request(app)
-        .patch(`/tasks/${t.id}/assign`)
-        .send({ assigneeId: 'nope' })
-        .expect(400);
+      await request(app).patch(`/tasks/${t.id}/assign`).send({ assignee: '' }).expect(400);
     });
 
     it('404 when task missing', async () => {
       await request(app)
         .patch('/tasks/00000000-0000-4000-8000-000000000000/assign')
-        .send({ assigneeId })
+        .send({ assignee: 'Alex' })
         .expect(404);
     });
   });
