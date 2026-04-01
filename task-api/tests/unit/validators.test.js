@@ -2,6 +2,7 @@ const {
   validateCreateTask,
   validateUpdateTask,
   validateListQuery,
+  validateAssignTask,
 } = require('../../src/utils/validators');
 
 describe('validators', () => {
@@ -62,6 +63,25 @@ describe('validators', () => {
       expect(validateListQuery({ priority: 'x' })).toContain('priority');
       expect(validateListQuery({ page: '0' })).toContain('page');
       expect(validateListQuery({ limit: '0' })).toContain('limit');
+    });
+  });
+
+  describe('validateAssignTask', () => {
+    const validUuid = '550e8400-e29b-41d4-a716-446655440000';
+
+    it('accepts valid UUID or null', () => {
+      expect(validateAssignTask({ assigneeId: validUuid })).toBeNull();
+      expect(validateAssignTask({ assigneeId: null })).toBeNull();
+    });
+
+    it('requires assigneeId key', () => {
+      expect(validateAssignTask({})).toContain('assigneeId is required');
+    });
+
+    it('rejects invalid body or UUID', () => {
+      expect(validateAssignTask(null)).toContain('JSON object');
+      expect(validateAssignTask({ assigneeId: 'not-uuid' })).toContain('valid UUID');
+      expect(validateAssignTask({ assigneeId: '' })).toBeTruthy();
     });
   });
 });

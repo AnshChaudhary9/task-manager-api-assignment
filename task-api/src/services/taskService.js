@@ -69,7 +69,14 @@ const getStats = () => {
   return { ...counts, overdue };
 };
 
-const create = ({ title, description = '', status = 'todo', priority = 'medium', dueDate = null }) => {
+const create = ({
+  title,
+  description = '',
+  status = 'todo',
+  priority = 'medium',
+  dueDate = null,
+  assigneeId = null,
+}) => {
   const task = {
     id: uuidv4(),
     title,
@@ -77,6 +84,7 @@ const create = ({ title, description = '', status = 'todo', priority = 'medium',
     status,
     priority,
     dueDate,
+    assigneeId,
     completedAt: null,
     createdAt: new Date().toISOString(),
   };
@@ -116,6 +124,20 @@ const completeTask = (id) => {
   return updated;
 };
 
+/**
+ * Set or clear assignee. Pass `null` to unassign.
+ * @param {string} id task id
+ * @param {string|null} assigneeId UUID of assignee, or null
+ */
+const assignTask = (id, assigneeId) => {
+  const index = tasks.findIndex((t) => t.id === id);
+  if (index === -1) return null;
+
+  const updated = { ...tasks[index], assigneeId };
+  tasks[index] = updated;
+  return updated;
+};
+
 const _reset = () => {
   tasks = [];
 };
@@ -132,5 +154,6 @@ module.exports = {
   update,
   remove,
   completeTask,
+  assignTask,
   _reset,
 };

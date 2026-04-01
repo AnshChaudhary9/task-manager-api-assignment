@@ -1,3 +1,5 @@
+const { validate: isUuid } = require('uuid');
+
 const VALID_STATUSES = ['todo', 'in_progress', 'done'];
 const VALID_PRIORITIES = ['low', 'medium', 'high'];
 
@@ -62,10 +64,31 @@ const validateListQuery = (query) => {
   return null;
 };
 
+/** Body for PATCH /tasks/:id/assign — assigneeId required; use null to unassign */
+const validateAssignTask = (body) => {
+  if (body == null || typeof body !== 'object' || Array.isArray(body)) {
+    return 'request body must be a JSON object';
+  }
+  if (!('assigneeId' in body)) {
+    return 'assigneeId is required (use null to unassign)';
+  }
+  if (body.assigneeId === null) {
+    return null;
+  }
+  if (typeof body.assigneeId !== 'string' || body.assigneeId.trim() === '') {
+    return 'assigneeId must be a non-empty UUID string or null';
+  }
+  if (!isUuid(body.assigneeId)) {
+    return 'assigneeId must be a valid UUID';
+  }
+  return null;
+};
+
 module.exports = {
   validateCreateTask,
   validateUpdateTask,
   validateListQuery,
+  validateAssignTask,
   VALID_STATUSES,
   VALID_PRIORITIES,
 };

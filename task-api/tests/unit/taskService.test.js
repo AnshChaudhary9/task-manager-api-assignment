@@ -175,4 +175,23 @@ describe('taskService', () => {
       expect(done.completedAt).toBeDefined();
     });
   });
+
+  describe('assignTask', () => {
+    const userId = '550e8400-e29b-41d4-a716-446655440000';
+
+    it('returns null when task missing', () => {
+      expect(taskService.assignTask('not-a-uuid', userId)).toBeNull();
+    });
+
+    it('sets assigneeId and allows unassign with null', () => {
+      const t = taskService.create({ title: 'a' });
+      expect(t.assigneeId).toBeNull();
+
+      const assigned = taskService.assignTask(t.id, userId);
+      expect(assigned.assigneeId).toBe(userId);
+
+      const cleared = taskService.assignTask(t.id, null);
+      expect(cleared.assigneeId).toBeNull();
+    });
+  });
 });

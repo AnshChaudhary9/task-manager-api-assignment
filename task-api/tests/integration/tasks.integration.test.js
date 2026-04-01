@@ -151,4 +151,48 @@ describe('Tasks API (integration)', () => {
       await request(app).patch('/tasks/missing-id/complete').expect(404);
     });
   });
+
+  describe('PATCH /tasks/:id/assign', () => {
+    const assigneeId = '550e8400-e29b-41d4-a716-446655440000';
+
+    it('assigns task and returns data envelope', async () => {
+      const t = taskService.create({ title: 'assign me' });
+      const res = await request(app)
+        .patch(`/tasks/${t.id}/assign`)
+        .send({ assigneeId })
+        .expect(200);
+      expect(res.body.data.assigneeId).toBe(assigneeId);
+    });
+
+    it('unassigns with null', async () => {
+      const t = taskService.create({ title: 'x' });
+      await request(app).patch(`/tasks/${t.id}/assign`).send({ assigneeId }).expect(200);
+      const res = await request(app)
+        .patch(`/tasks/${t.id}/assign`)
+        .send({ assigneeId: null })
+        .expect(200);
+      expect(res.body.data.assigneeId).toBeNull();
+    });
+
+    it('400 when assigneeId missing', async () => {
+      const t = taskService.create({ title: 'y' });
+      const res = await request(app).patch(`/tasks/${t.id}/assign`).send({}).expect(400);
+      expect(res.body.error).toContain('assigneeId');
+    });
+
+    it('400 when assigneeId is not a valid UUID', async () => {
+      const t = taskService.create({ title: 'z' });
+      await request(app)
+        .patch(`/tasks/${t.id}/assign`)
+        .send({ assigneeId: 'nope' })
+        .expect(400);
+    });
+
+    it('404 when task missing', async () => {
+      await request(app)
+        .patch('/tasks/00000000-0000-4000-8000-000000000000/assign')
+        .send({ assigneeId })
+        .expect(404);
+    });
+  });
 });
